@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Учебная симуляция «Психрометр»</title>
+<style>
+:root{--blue:#24699f;--ink:#203247;--muted:#63758a;--line:#d9e3ed;--bg:#f2f6fa;--card:#fff;--orange:#e78b36;--cyan:#39a6c8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#173e64,#327eb5);color:#fff;padding:22px 24px}
+header .wrap,main{max-width:1250px;margin:auto}
+header h1{font-size:clamp(27px,4vw,39px);margin:5px 0}
+header p{margin:0;opacity:.9}
+main{padding:20px}
+.layout{display:grid;grid-template-columns:minmax(300px, .9fr) minmax(420px,1.3fr);gap:18px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 4px 14px #193b5b0a}
+.panel h2{font-size:20px;margin:0 0 14px}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.meter{background:#f7fafc;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.meter h3{font-size:15px;margin:0 0 9px}
+.thermo{height:205px;position:relative;display:flex;justify-content:center;align-items:center}
+.thermo svg{height:200px;width:105px;overflow:visible}
+.temp-value{font-size:27px;font-weight:800;margin:5px 0}
+.controls{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px}
+.controls button,.action{border:0;border-radius:9px;padding:11px 15px;font-size:20px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.minus,.plus{background:#e4eef7;color:#24577f;min-width:46px}
+button:disabled{opacity:.35;cursor:not-allowed}
+.control-caption{font-size:12px;color:var(--muted);margin-top:7px}
+.reading{margin-top:15px;padding:13px;border-radius:11px;background:#edf5fb;line-height:1.5}
+.reading strong{color:var(--blue)}
+.result-number{font-size:34px;font-weight:800;color:var(--blue)}
+.table-wrap{overflow:auto;max-height:570px;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:640px;font-size:13px;text-align:center;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;border-right:1px solid #e4ebf2;border-bottom:1px solid #e4ebf2}
+thead th{position:sticky;top:0;background:#eaf2f9;z-index:2}
+thead th:first-child{left:0;z-index:3}
+tbody th{position:sticky;left:0;background:#f4f8fb;z-index:1}
+td.active{background:#ffe3a8!important;outline:2px solid #e49a2e;outline-offset:-2px;font-weight:800;color:#70440a}
+.legend{font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.45}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.action{font-size:15px;background:var(--blue);color:white}
+.action.secondary{background:#e5edf5;color:#274a68}
+.how{margin-top:18px;background:#fff;border:1px solid var(--line);padding:15px 18px;border-radius:13px;line-height:1.55}
+.how h3{margin:0 0 7px}
+.badge{display:inline-block;background:#e6f1f9;color:#225b88;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:700}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.table-wrap{max-height:450px}}
+@media(max-width:480px){main{padding:12px}.meters{gap:7px}.meter{padding:8px}.thermo{height:175px}.thermo svg{height:170px}.temp-value{font-size:23px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="badge">ФИЗИКА · 8 КЛАСС</div>
+<h1>Учебная симуляция «Психрометр»</h1>
+<p>Измени показания термометров, определи разность температур и найди относительную влажность воздуха по психрометрической таблице.</p>
+</div></header>
+<main>
+<div class="layout">
+<section class="panel">
+<h2>1. Показания психрометра</h2>
+<div class="meters">
+<div class="meter">
+<h3>Сухой термометр</h3>
+<div class="thermo">
+<svg viewBox="0 0 100 210" role="img" aria-label="Сухой термометр">
+<rect x="43" y="15" width="14" height="160" rx="7" fill="#fff" stroke="#8b9bad" stroke-width="2"/>
+<rect x="47" y="43" width="6" height="125" rx="3" fill="#e78b36" id="dryColumn"/>
+<circle cx="50" cy="179" r="15" fill="#e78b36" stroke="#b66a27" stroke-width="2"/>
+<g stroke="#53677c" stroke-width="1.5">
+<path d="M59 35h12 M59 55h8 M59 75h12 M59 95h8 M59 115h12 M59 135h8 M59 155h12"/>
+</g>
+<g fill="#53677c" font-size="9"><text x="74" y="38">40</text><text x="74" y="78">30</text><text x="74" y="118">20</text><text x="74" y="158">10</text></g>
+</svg>
+</div>
+<div class="temp-value"><span id="dryValue">24</span> °C</div>
+<div class="controls">
+<button class="minus" id="dryMinus" aria-label="Уменьшить температуру сухого термометра">−</button>
+<button class="plus" id="dryPlus" aria-label="Увеличить температуру сухого термометра">+</button>
+</div>
+<div class="control-caption">Шаг изменения: 1 °C</div>
+</div>
+<div class="meter">
+<h3>Влажный термометр</h3>
+<div class="thermo">
+<svg viewBox="0 0 100 210" role="img" aria-label="Влажный термометр">
+<rect x="43" y="15" width="14" height="160" rx="7" fill="#fff" stroke="#8b9bad" stroke-width="2"/>
+<rect x="47" y="43" width="6" height="125" rx="3" fill="#39a6c8" id="wetColumn"/>
+<circle cx="50" cy="179" r="15" fill="#39a6c8" stroke="#237f9a" stroke-width="2"/>
+<path d="M50 191 Q38 199 43 205 Q50 209 57 205 Q62 199 50 191" fill="#8bd7e9"/>
+<g stroke="#53677c" stroke-width="1.5">
+<path d="M59 35h12 M59 55h8 M59 75h12 M59 95h8 M59 115h12 M59 135h8 M59 155h12"/>
+</g>
+<g fill="#53677c" font-size="9"><text x="74" y="38">40</text><text x="74" y="78">30</text><text x="74" y="118">20</text><text x="74" y="158">10</text></g>
+</svg>
+</div>
+<div class="temp-value"><span id="wetValue">18</span> °C</div>
+<div class="controls">
+<button class="minus" id="wetMinus" aria-label="Уменьшить температуру влажного термометра">−</button>
+<button class="plus" id="wetPlus" aria-label="Увеличить температуру влажного термометра">+</button>
+</div>
+<div class="control-caption">Шаг изменения: 1 °C</div>
+</div>
+</div>
+<div class="reading">
+<div>Разность показаний термометров:</div>
+<div class="result-number"><span id="difference">6</span> °C</div>
+<div>Относительная влажность воздуха:</div>
+<div class="result-number"><span id="humidity">54</span>%</div>
+<div id="humidityText">Воздух имеет умеренную влажность.</div>
+</div>
+<div class="toolbar">
+<button class="action" id="random">Случайный опыт</button>
+<button class="action secondary" id="reset">Сбросить настройки</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>2. Психрометрическая таблица</h2>
+<p style="font-size:14px;color:#63758a;margin-top:-5px">Относительная влажность воздуха, %</p>
+<div class="table-wrap">
+<table id="psychroTable">
+<thead></thead><tbody></tbody>
+</table>
+</div>
+<p class="legend">
+Строки — температура сухого термометра (°C). Столбцы — разность показаний сухого и влажного термометров (°C). Жёлтым цветом выделена ячейка, соответствующая текущему опыту.
+<br>Значения рассчитаны для нормального атмосферного давления 101,3 кПа по психрометрическому соотношению и округлены до целых процентов.
+</p>
+</section>
+</div>
+
+<section class="how">
+<h3>3. Как работать с симуляцией</h3>
+1. Измени температуру сухого термометра кнопками «+» и «−».<br>
+2. Измени температуру влажного термометра. Она не может быть выше температуры сухого термометра.<br>
+3. Найди разность показаний термометров.<br>
+4. Найди в таблице строку температуры сухого термометра и столбец разности температур.<br>
+5. Прочитай относительную влажность воздуха и сравни её с результатом на экране.
+</section>
+</main>
+<script>
+"use strict";
+
+const state = { dry: 24, wet: 18 };
+const MIN_T = 0, MAX_T = 40, MAX_DIFF = 15;
+
+const $ = id => document.getElementById(id);
+
+// Давление насыщенного водяного пара (формула Магнуса), гПа.
+function saturationVaporPressure(t) {
+    return 6.112 * Math.exp((17.62 * t) / (243.12 + t));
+}
+
+// Психрометрическое уравнение для аспирационного/обычного психрометра.
+// Результат — относительная влажность в процентах.
+function relativeHumidity(dry, wet) {
+    const pressure = 1013.25; // гПа, нормальное атмосферное давление
+    const A = 0.00066 * (1 + 0.00115 * wet);
+    const vaporPressure = saturationVaporPressure(wet) -
+        A * pressure * (dry - wet);
+    const rh = 100 * vaporPressure / saturationVaporPressure(dry);
+    return Math.max(0, Math.min(100, rh));
+}
+
+function humidityText(rh) {
+    if (rh < 30) return "Воздух сухой.";
+    if (rh < 50) return "Воздух имеет пониженную влажность.";
+    if (rh <= 60) return "Влажность близка к комфортной.";
+    if (rh <= 70) return "Воздух достаточно влажный.";
+    return "Воздух имеет высокую влажность.";
+}
+
+function tableValue(dry, difference) {
+    const wet = dry - difference;
+    return Math.round(relativeHumidity(dry, wet));
+}
+
+function buildTable() {
+    const table = $("psychroTable");
+    const thead = table.querySelector("thead");
+    const tbody = table.querySelector("tbody");
+    thead.innerHTML = "";
+    tbody.innerHTML = "";
+
+    const header = document.createElement("tr");
+    const corner = document.createElement("th");
+    corner.textContent = "t сух., °C / Δt, °C";
+    header.appendChild(corner);
+
+    for (let diff = 0; diff <= MAX_DIFF; diff++) {
+        const th = document.createElement("th");
+        th.textContent = diff;
+        header.appendChild(th);
+    }
+    thead.appendChild(header);
+
+    for (let dry = MIN_T; dry <= MAX_T; dry++) {
+        const row = document.createElement("tr");
+        const th = document.createElement("th");
+        th.textContent = dry;
+        row.appendChild(th);
+
+        for (let diff = 0; diff <= MAX_DIFF; diff++) {
+            const td = document.createElement("td");
+            td.textContent = tableValue(dry, diff);
+            td.dataset.dry = dry;
+            td.dataset.diff = diff;
+            row.appendChild(td);
+        }
+        tbody.appendChild(row);
+    }
+}
+
+function updateThermometer(id, temp, color) {
+    // Шкала условно отображает диапазон 0…40 °C.
+    const height = 125 * temp / 40;
+    $(id).setAttribute("y", String(168 - height));
+    $(id).setAttribute("height", String(Math.max(2, height)));
+}
+
+function update() {
+    const diff = state.dry - state.wet;
+    const rh = Math.round(relativeHumidity(state.dry, state.wet));
+
+    $("dryValue").textContent = state.dry;
+    $("wetValue").textContent = state.wet;
+    $("difference").textContent = diff;
+    $("humidity").textContent = rh;
+    $("humidityText").textContent = humidityText(rh);
+
+    updateThermometer("dryColumn", state.dry);
+    updateThermometer("wetColumn", state.wet);
+
+    document.querySelectorAll("#psychroTable td").forEach(td => {
+        td.classList.toggle(
+            "active",
+            Number(td.dataset.dry) === state.dry &&
+            Number(td.dataset.diff) === diff
+        );
+    });
+
+    $("dryMinus").disabled = state.dry <= MIN_T;
+    $("dryPlus").disabled = state.dry >= MAX_T;
+    $("wetMinus").disabled = state.wet <= MIN_T;
+    $("wetPlus").disabled = state.wet >= state.dry;
+}
+
+function changeDry(delta) {
+    const next = state.dry + delta;
+    if (next < MIN_T || next > MAX_T) return;
+    state.dry = next;
+    if (state.wet > state.dry) state.wet = state.dry;
+    update();
+}
+
+function changeWet(delta) {
+    const next = state.wet + delta;
+    if (next < MIN_T || next > state.dry) return;
+    state.wet = next;
+    update();
+}
+
+$("dryMinus").addEventListener("click", () => changeDry(-1));
+$("dryPlus").addEventListener("click", () => changeDry(1));
+$("wetMinus").addEventListener("click", () => changeWet(-1));
+$("wetPlus").addEventListener("click", () => changeWet(1));
+
+$("random").addEventListener("click", () => {
+    state.dry = 15 + Math.floor(Math.random() * 21);
+    const depression = 1 + Math.floor(Math.random() * 10);
+    state.wet = state.dry - depression;
+    update();
+});
+
+$("reset").addEventListener("click", () => {
+    state.dry = 24;
+    state.wet = 18;
+    update();
+});
+
+buildTable();
+update();
+</script>
+</body>
+</html>
